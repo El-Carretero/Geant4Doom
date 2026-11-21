@@ -1,0 +1,7 @@
+build*/
+vendor/
+data/*
+!data/freedoom-LICENSE.txt
+results*/
+__pycache__/
+*.log

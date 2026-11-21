@@ -1,0 +1,42 @@
+{
+  "environment": {
+    "platform": "Ubuntu 24.04 / X11 (Xvfb)",
+    "geant4": "11.4.2"
+  },
+  "scene": {
+    "map": "E1M1",
+    "skill": 2,
+    "resolution": [
+      320,
+      200
+    ]
+  },
+  "runs": [
+    {
+      "game": "Freedoom Phase 1 0.13.0",
+      "release_seconds": 12,
+      "release_fps": 34.917,
+      "crt_exact_cases": 25,
+      "sanitized_seconds": 15,
+      "sanitizers": [
+        "address",
+        "bounds"
+      ],
+      "leak_detection": false,
+      "sanitizer_errors": 0
+    },
+    {
+      "game": "Doom Shareware 1.9",
+      "release_seconds": 12,
+      "release_fps": 34.917,
+      "crt_exact_cases": 25,
+      "sanitized_seconds": 15,
+      "sanitizers": [
+        "address",
+        "bounds"
+      ],
+      "leak_detection": false,
+      "sanitizer_errors": 0
+    }
+  ]
+}

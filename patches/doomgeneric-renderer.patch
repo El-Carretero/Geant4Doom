@@ -1,0 +1,52 @@
+--- a/doomgeneric/r_plane.c
++++ b/doomgeneric/r_plane.c
+@@ -362,7 +362,6 @@
+     visplane_t*		pl;
+     int			light;
+     int			x;
+-    int			stop;
+     int			angle;
+     int                 lumpnum;
+ 				
+@@ -428,18 +427,18 @@
+ 
+ 	planezlight = zlight[light];
+ 
+-	pl->top[pl->maxx+1] = 0xff;
+-	pl->top[pl->minx-1] = 0xff;
+-		
+-	stop = pl->maxx + 1;
+-
+-	for (x=pl->minx ; x<= stop ; x++)
++	// The columns just outside the plane are empty. Keep these
++	// sentinels out of the screen-width arrays.
++	x = pl->minx;
++	R_MakeSpans(x, 0xff, 0, pl->top[x], pl->bottom[x]);
++
++	for (++x; x <= pl->maxx; ++x)
+ 	{
+-	    R_MakeSpans(x,pl->top[x-1],
+-			pl->bottom[x-1],
+-			pl->top[x],
+-			pl->bottom[x]);
++	    R_MakeSpans(x, pl->top[x-1], pl->bottom[x-1],
++			pl->top[x], pl->bottom[x]);
+ 	}
++
++	R_MakeSpans(x, pl->top[x-1], pl->bottom[x-1], 0xff, 0);
+ 	
+         W_ReleaseLumpNum(lumpnum);
+     }
+--- a/doomgeneric/r_segs.c
++++ b/doomgeneric/r_segs.c
+@@ -253,7 +253,9 @@
+ 	if (segtextured)
+ 	{
+ 	    // calculate texture offset
+-	    angle = (rw_centerangle + xtoviewangle[rw_x])>>ANGLETOFINESHIFT;
++	    // Tangent repeats every half-turn, the length of the lookup table.
++	    angle = ((rw_centerangle + xtoviewangle[rw_x]) >> ANGLETOFINESHIFT)
++		    % (FINEANGLES / 2);
+ 	    texturecolumn = rw_offset-FixedMul(finetangent[angle],rw_distance);
+ 	    texturecolumn >>= FRACBITS;
+ 	    // calculate lighting
