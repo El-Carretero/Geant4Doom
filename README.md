@@ -2,6 +2,10 @@
 
 DoomGeneric runs the game and supplies three video signals. Geant4 tracks the corresponding particles through a vacuum and scores their intersections with the virtual screen. The default mode builds a lookup table of these intersections at startup and reuses them for each frame. The window paints the resulting RGB hit map. This build runs silently.
 
+## RV32 GST runner
+
+The [RV32 GST runner and DEMO3 benchmark](docs/rv32-gst-benchmark.md) run the guest through a simulated RV32 core with GST ADD/SUB fault sampling and optional 4 KiB instruction-page reads. The guide covers the headless and Geant4 CRT builds and links to the measured results.
+
 ## Particle display
 
 | Display channel | Particle | Source energy |
