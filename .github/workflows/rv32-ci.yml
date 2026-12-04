@@ -1,0 +1,27 @@
+name: RV32 CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rv32-tests:
+    name: RV32 build and tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Configure
+        run: cmake -S rv32-gst -B build-rv32-gst -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+      - name: Build
+        run: cmake --build build-rv32-gst --parallel 2
+      - name: Run CTest
+        run: ctest --test-dir build-rv32-gst --output-on-failure --no-tests=error

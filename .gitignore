@@ -3,5 +3,8 @@ vendor/
 data/*
 !data/freedoom-LICENSE.txt
 results*/
+!/rv32-gst/results/
+/rv32-gst/results/*
+!/rv32-gst/results/demo3-*.json
 __pycache__/
 *.log
