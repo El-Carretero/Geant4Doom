@@ -21,9 +21,14 @@ echo "Doom session $session"
     --metrics "$session/frames.csv" --report "$session/run.json" -- "$@" \
     > "$session/guest.log" 2>&1 &
 runner_pid=$!
+viewer_pid=
 cleanup() {
-    if kill -0 "$runner_pid" 2>/dev/null; then kill -TERM "$runner_pid"; fi
-    wait "$runner_pid" || true
+    for pid in "$runner_pid" "$viewer_pid"; do
+        if [[ -n $pid ]]; then
+            kill -TERM "$pid" 2>/dev/null || true
+            wait "$pid" 2>/dev/null || true
+        fi
+    done
 }
 trap cleanup EXIT
 for ((attempt=0; attempt<300; attempt++)); do
@@ -41,4 +46,10 @@ if [[ ! -s "$session/first.ppm" ]]; then
 fi
 G4DOOM_DISPLAY_MODE="${G4DOOM_DISPLAY_MODE:-crt}" \
     "$viewer" --frame "$session/frame.ppm" --keys "$session/keys.sock" \
-    > "$session/crt.log" 2>&1
+    > "$session/crt.log" 2>&1 &
+viewer_pid=$!
+# Closing the window or quitting inside the guest ends interactive play.
+wait -n "$runner_pid" "$viewer_pid"
+cleanup
+trap - EXIT
+exec "$viewer" --farewell

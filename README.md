@@ -14,6 +14,8 @@ The [RV32 GST runner and DEMO3 benchmark](docs/rv32-gst-benchmark.md) run the gu
 | Green | Positron | 18 keV |
 | Blue | Gamma photon | 511 keV |
 
+**"The door requires a blue keycard. Drawing the keycard requires 511 keV gamma rays."**
+
 The source is 100 mm from the 160 × 120 mm screen. A 320 × 200 raster sets the launch directions and track weights. Geant4 bends the charged tracks in a 0.5 mT field parallel to the tube axis. Launch angles are calibrated for their opposite curvatures. The gamma tracks travel straight. The modeled detector assigns each particle species to one RGB channel and uses its weight for brightness. The detector has ideal species selectivity and absorption.
 
 Press F2 to open or hide the command console. Use `/doom/display/status` to inspect hit and emission counts for each channel. `/doom/display/beam false` blacks out the screen while the game keeps running. `/doom/display/beam true` resumes the scan.
@@ -34,7 +36,7 @@ Run `./run.sh` in a graphical Linux session. It opens Doom shareware v1.9 at E1M
 | 1–7 | Select weapon |
 | Esc | Open or close the game menu |
 | F2 | Geant4 command console |
-| F7 | CRT beam focus presets |
+| F7 | CRT beam focus presets **"The Focus"** |
 | F8 | Capture relative mouse motion |
 | Shift+F8 | Capture desktop cursor motion |
 | F9 | Release the pointer |
@@ -142,3 +144,4 @@ The adapter is GPL-2.0-or-later. See `LICENSE` for the GPL version 2 text. DoomG
 
 This product includes software developed by Members of the Geant4 Collaboration (https://geant4.web.cern.ch/).
 
+**Get outta here and go back to your boring programs.**

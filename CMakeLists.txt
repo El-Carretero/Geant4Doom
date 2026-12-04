@@ -31,5 +31,5 @@ target_link_libraries(doom_engine PUBLIC m)
 
 add_executable(g4-doom main.cc doom-state.c particle-display.cc display-backend.cc benchmark.cc relative-mouse.cc)
 target_compile_features(g4-doom PRIVATE cxx_std_17)
-target_link_options(g4-doom PRIVATE "LINKER:--wrap=D_RegisterLoopCallbacks" "LINKER:--wrap=I_GetEvent")
+target_link_options(g4-doom PRIVATE "LINKER:--wrap=D_RegisterLoopCallbacks" "LINKER:--wrap=I_GetEvent" "LINKER:--wrap=I_Quit")
 target_link_libraries(g4-doom PRIVATE doom_engine Geant4::G4interfaces Geant4::G4run Geant4::G4particles Qt6::Widgets X11::X11 X11::Xi)

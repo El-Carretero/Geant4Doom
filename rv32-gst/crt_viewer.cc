@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "display-backend.hh"
+#include "quit-message.hh"
 
 #include <QApplication>
 #include <QElapsedTimer>
@@ -165,6 +166,8 @@ unsigned char doomKey(int key, bool doomGeneric)
     case Qt::Key_Return:
     case Qt::Key_Enter: return 13;
     case Qt::Key_Escape: return 27;
+    case Qt::Key_Y: return 'y';
+    case Qt::Key_N: return 'n';
     case Qt::Key_Tab: return 9;
     case Qt::Key_Backspace: return 127;
     case Qt::Key_Pause: return 0xff;
@@ -283,6 +286,11 @@ private:
 int main(int argc, char** argv)
 {
     try {
+        if (argc == 2 && std::string_view(argv[1]) == "--farewell") {
+            QApplication app(argc, argv);
+            showDoomQuitMessage();
+            return 0;
+        }
         if (argc == 2 && std::string_view(argv[1]) == "--beam-worker") {
             QCoreApplication worker(argc, argv);
             return runDisplayWorker(displayMode());
@@ -290,7 +298,8 @@ int main(int argc, char** argv)
         if (argc == 2 && std::string_view(argv[1]) == "--help") {
             std::cout << "Usage: rv32-doom-crt --frame latest.ppm [--keys input.sock]"
                          " [--doomgeneric-keys] [--once [--snapshot screenshot.png]]"
-                         " [--timeout-ms milliseconds]\n";
+                         " [--timeout-ms milliseconds]\n"
+                         "       rv32-doom-crt --farewell\n";
             return 0;
         }
         const auto options = parseOptions(argc, argv);

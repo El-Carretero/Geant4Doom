@@ -14,6 +14,7 @@
 #include "doomgeneric.h"
 #include "doomkeys.h"
 #include "particle-display.hh"
+#include "quit-message.hh"
 #include "relative-mouse.hh"
 
 #include <QActionGroup>
@@ -170,6 +171,7 @@ private:
 
 GameInput gameInput;
 bool frameReady = false;
+bool doomQuitRequested = false;
 
 class DoomCommands final : public G4UImessenger {
 public:
@@ -274,6 +276,9 @@ unsigned char doomKey(int key)
     case Qt::Key_Return:
     case Qt::Key_Enter: return KEY_ENTER;
     case Qt::Key_Escape: return KEY_ESCAPE;
+    case Qt::Key_F10: return KEY_F10;
+    case Qt::Key_Y: return 'y';
+    case Qt::Key_N: return 'n';
     case Qt::Key_Tab: return KEY_TAB;
     case Qt::Key_Backspace: return KEY_BACKSPACE;
     case Qt::Key_Pause: return KEY_PAUSE;
@@ -602,6 +607,15 @@ void addCrtFocusMenu(GameScreen& screen, FrameDisplay& display)
 
 extern "C" {
 
+void __real_I_Quit();
+
+void __wrap_I_Quit()
+{
+    // The engine's exit hooks can call exit(0). Run them after Qt unwinds.
+    doomQuitRequested = true;
+    QCoreApplication::quit();
+}
+
 void DG_Init() {}
 void DG_SetWindowTitle(const char*) {}
 
@@ -635,7 +649,7 @@ int DG_GetKey(int* pressed, unsigned char* key)
 
 }  // extern "C"
 
-int main(int argc, char* argv[])
+static int run(int argc, char* argv[])
 {
     if (argc == 1) {
         std::cerr << "Launch with run.sh or pass -iwad /path/to/game.wad.\n";
@@ -741,5 +755,14 @@ int main(int argc, char* argv[])
         frameTimer.start(paced ? doom_ms_until_next_tic() : 16);
     });
     session.SessionStart();
+    frameTimer.stop();
+    if (!benchmark) showDoomQuitMessage();
     return exitCode;
+}
+
+int main(int argc, char* argv[])
+{
+    const int status = run(argc, argv);
+    if (doomQuitRequested) __real_I_Quit();
+    return status;
 }
