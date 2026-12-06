@@ -8,6 +8,10 @@ The [RV32 GST runner and DEMO3 benchmark](docs/rv32-gst-benchmark.md) run the gu
 
 ## Particle display
 
+Tilted CRT gameplay from a development build.
+
+https://github.com/user-attachments/assets/1192c538-9ded-4716-8e80-214da54b4eee
+
 | Display channel | Particle | Source energy |
 | --- | --- | --- |
 | Red | Electron | 18 keV |
