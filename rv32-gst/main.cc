@@ -15,7 +15,6 @@
 #include <iomanip>
 #include <iostream>
 #include <limits>
-#include <memory>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -272,14 +271,15 @@ void write_frame(const fs::path& path, const std::vector<uint8_t>& rgb) {
     const int fd = mkstemp(staged.data());
     if (fd < 0) throw std::runtime_error("Unable to create temporary frame: " + path.string());
     try {
-        std::unique_ptr<FILE, decltype(&std::fclose)> file(fdopen(fd, "wb"), &std::fclose);
+        FILE* file = fdopen(fd, "wb");
         if (!file) {
             close(fd);
             throw std::runtime_error("Unable to open frame stream: " + path.string());
         }
-        if (std::fputs("P6\n320 200\n255\n", file.get()) == EOF ||
-            std::fwrite(rgb.data(), 1, rgb.size(), file.get()) != rgb.size() ||
-            std::fclose(file.release()) != 0) {
+        const bool written = std::fputs("P6\n320 200\n255\n", file) != EOF &&
+                             std::fwrite(rgb.data(), 1, rgb.size(), file) == rgb.size();
+        const int closed = std::fclose(file);
+        if (!written || closed != 0) {
             throw std::runtime_error("Unable to write frame: " + path.string());
         }
         fs::rename(staged, path);
