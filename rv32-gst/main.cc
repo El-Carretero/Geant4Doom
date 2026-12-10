@@ -7,12 +7,15 @@
 #include <chrono>
 #include <csignal>
 #include <cstdint>
+#include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <filesystem>
 #include <fstream>
 #include <iomanip>
 #include <iostream>
 #include <limits>
+#include <memory>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -265,13 +268,20 @@ void open_output(std::ofstream& stream, const fs::path& path, const char* headin
 
 void write_frame(const fs::path& path, const std::vector<uint8_t>& rgb) {
     if (path.empty()) return;
-    const fs::path staged = path.string() + ".tmp." + std::to_string(getpid());
+    std::string staged = path.string() + ".tmp.XXXXXX";
+    const int fd = mkstemp(staged.data());
+    if (fd < 0) throw std::runtime_error("Unable to create temporary frame: " + path.string());
     try {
-        std::ofstream file(staged, std::ios::binary | std::ios::trunc);
-        file << "P6\n320 200\n255\n";
-        file.write(reinterpret_cast<const char*>(rgb.data()), static_cast<std::streamsize>(rgb.size()));
-        file.close();
-        if (!file) throw std::runtime_error("Unable to publish frame: " + path.string());
+        std::unique_ptr<FILE, decltype(&std::fclose)> file(fdopen(fd, "wb"), &std::fclose);
+        if (!file) {
+            close(fd);
+            throw std::runtime_error("Unable to open frame stream: " + path.string());
+        }
+        if (std::fputs("P6\n320 200\n255\n", file.get()) == EOF ||
+            std::fwrite(rgb.data(), 1, rgb.size(), file.get()) != rgb.size() ||
+            std::fclose(file.release()) != 0) {
+            throw std::runtime_error("Unable to write frame: " + path.string());
+        }
         fs::rename(staged, path);
     } catch (...) {
         std::error_code ignored;
